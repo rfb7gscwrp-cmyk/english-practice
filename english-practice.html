@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#162622">
+<title>English Practice｜英語の練習帳</title>
+<style>
+:root{color-scheme:light;--ink:#1b2822;--muted:#52635a;--shell:#f4f6ef;--paper:#fff;--line:#dce4d8;--pine:#162622;--accent:#c9ee79;--green:#285c37;--round:24px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--shell);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Hiragino Sans",Meiryo,sans-serif}
+button,input,select,textarea{font:inherit}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid transparent;border-radius:12px;padding:9px 16px;font-weight:700;color:var(--ink);background:var(--accent)}
+button:hover:not(:disabled){filter:brightness(.96)}
+button:disabled{cursor:default;opacity:.67}
+:focus-visible{outline:3px solid #367a4e;outline-offset:3px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid #bfcdbf;background:white;color:var(--ink);border-radius:10px;padding:8px 12px}
+textarea{resize:vertical}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.85rem,4vw,2.85rem);line-height:1.2;letter-spacing:-.035em}
+h2{font-size:clamp(1.12rem,3vw,1.4rem);line-height:1.35}
+h3{font-size:1rem}
+small,.subtle{color:var(--muted);font-size:.875rem}
+[hidden]{display:none!important}
+.layout{min-height:100vh}
+.side{background:var(--pine);color:#f9fff6;padding:26px 16px 22px}
+.brand{display:flex;align-items:center;gap:13px;margin:0 10px 30px}
+.mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:var(--accent);color:var(--pine);font:italic 800 29px/1 Georgia,serif}
+.brand strong{display:block;font-size:1.04rem;line-height:1.25}
+.brand small{color:#b9cabc}
+.nav{display:grid;gap:7px}
+.nav button{justify-content:flex-start;gap:12px;width:100%;color:#e3ecdf;background:transparent;text-align:left;font-size:.91rem;padding-inline:12px}
+.nav button[aria-current=page]{background:#344d3c;color:#e7ffa8}
+.nav-icon{width:20px;text-align:center;color:inherit;font-size:1.05rem}
+main{width:min(100%,1100px);margin:0 auto;padding:34px clamp(16px,4vw,52px) 48px}
+.banner{position:relative;isolation:isolate;overflow:hidden;background:#dff2bc;border:1px solid #d0e4aa;border-radius:var(--round);padding:clamp(21px,4vw,36px);margin-bottom:23px}
+.banner::after{content:"";position:absolute;z-index:-1;width:250px;height:250px;right:-25px;top:-72px;border:22px solid #c9e691;border-radius:50%;box-shadow:0 0 0 17px #e7f5cc,0 0 0 35px #d4ebaa}
+.banner p{color:#3b563b;margin-top:8px}
+.dashboard{display:grid;gap:20px;align-items:start}
+.panel{min-width:0;border:1px solid var(--line);border-radius:var(--round);background:var(--paper);padding:clamp(15px,3vw,25px)}
+.panel-head,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panel-head{margin-bottom:18px}
+.filter{display:flex;align-items:center;gap:8px;font-size:.875rem}
+.filter select{width:auto;max-width:min(190px,60vw)}
+.practice{border:1px solid #e2e9de;background:#f8faf5;border-radius:18px;padding:clamp(16px,3vw,24px);margin-bottom:15px}
+.counter{font-weight:750;color:#345a3d;letter-spacing:.025em;font-size:.875rem}
+.prompt{font-size:clamp(1.27rem,3vw,1.83rem);line-height:1.4;font-weight:750;overflow-wrap:anywhere;margin:16px 0 10px}
+.hint,.feedback{margin-top:12px;overflow-wrap:anywhere}
+.answer{margin-top:16px;padding-top:13px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.answer strong{display:block;font-size:1.25rem;margin:3px 0}
+.feedback.good{color:#246134}
+.feedback.retry{color:#9a4527}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button.secondary{background:white;border-color:#cbd8ca}
+button.quiet{background:transparent;border-color:transparent;color:#315e40}
+button.danger{background:#fff2eb;color:#963a22;border-color:#edd0c3}
+button.choice{display:flex;gap:10px;background:#fff;border-color:#d3dfd1;text-align:left;justify-content:flex-start;width:100%;overflow-wrap:anywhere}
+button.choice.correct{background:#e3f2d0;border-color:#66945f;opacity:1}
+button.choice.incorrect{background:#fff0e7;border-color:#bc7454;opacity:1}
+.choices{display:grid;gap:8px;margin-top:14px}
+.option-number{flex:none;border-radius:6px;background:#e8eee4;padding:1px 7px;font-size:.875rem}
+.stats{display:grid;gap:12px;margin-top:12px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stat strong{font-size:1.18rem}
+progress{width:100%;height:9px;border:0;border-radius:8px;background:#e9efe6;display:block;accent-color:#42824d}
+progress::-webkit-progress-bar{background:#e9efe6;border-radius:8px}
+progress::-webkit-progress-value{background:#42824d;border-radius:8px}
+#statsHint{margin-top:11px}
+.collection{display:grid;gap:10px;margin-top:16px}
+.entry{border:1px solid var(--line);border-radius:13px;padding:13px 15px;overflow-wrap:anywhere}
+.entry p{margin-top:4px}
+.entry .actions{margin-top:9px}
+.form-grid{display:grid;gap:12px;margin-top:12px}
+.form-grid label{display:grid;gap:4px;font-size:.9rem;font-weight:650}
+details{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+summary{cursor:pointer;font-weight:750;padding:3px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8f4;border-radius:8px;padding:8px;font-size:.8rem}
+.notice{background:#fff2dc;border:1px solid #ecd6a9;border-radius:12px;padding:10px 13px;margin-bottom:14px}
+#notice{min-height:1.65em;margin-top:9px}
+#speechStatus{margin-top:7px}
+#empty{overflow-wrap:anywhere}
+#editTitle{scroll-margin-top:15px}
+@media(min-width:720px){
+ .layout{display:grid;grid-template-columns:218px minmax(0,1fr)}
+ .side{padding-top:33px}
+ .nav button{white-space:normal}
+}
+@media(min-width:1050px){.dashboard{grid-template-columns:minmax(0,1fr) 240px}}
+@media(max-width:719px){
+ .side{padding:12px}
+ .brand{margin:0 4px 11px}
+ .mark{width:34px;height:34px;font-size:23px}
+ .brand strong{font-size:1rem}
+ .nav{display:flex;gap:5px;flex-wrap:wrap}
+ .nav button{width:auto;gap:5px;padding:5px 8px;font-size:.79rem;min-height:42px}
+ .nav-icon{display:none}
+ main{padding-top:16px}
+ .banner{margin-bottom:15px}
+ .banner::after{width:170px;height:170px;right:-64px;top:-55px}
+}
+@media(prefers-reduced-motion:no-preference){button{transition:filter .12s}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <header class="side">
+    <div class="brand"><span class="mark" aria-hidden="true">E</span><div><strong>English Practice</strong><small>自分だけの英語練習帳</small></div></div>
+    <nav class="nav" aria-label="練習メニュー">
+      <button type="button" data-mode="cards" aria-current="page"><span class="nav-icon" aria-hidden="true">▤</span>フラッシュカード</button>
+      <button type="button" data-mode="writing"><span class="nav-icon" aria-hidden="true">✎</span>瞬間英作文</button>
+      <button type="button" data-mode="quiz"><span class="nav-icon" aria-hidden="true">▦</span>4択クイズ</button>
+      <button type="button" data-mode="review"><span class="nav-icon" aria-hidden="true">☆</span>苦手リスト</button>
+      <button type="button" data-mode="library"><span class="nav-icon" aria-hidden="true">＋</span>フレーズ管理</button>
+    </nav>
+  </header>
+  <main>
+    <header class="banner"><h1 id="pageTitle">フラッシュカード</h1><p id="subtitle">日本語を見て、英語で声に出してみましょう。</p></header>
+    <p id="storageWarning" class="notice" role="status" hidden>このブラウザでは自動保存できません。変更を残すには「フレーズ管理」でJSONを書き出してください。</p>
+    <div class="dashboard">
+      <section id="study" class="panel" aria-label="練習問題">
+        <div class="panel-head">
+          <h2>練習する</h2>
+          <label class="filter" for="theme">テーマ <select id="theme"></select></label>
+        </div>
+        <p id="empty" hidden></p>
+        <div id="question">
+          <div class="practice">
+            <div class="row"><span id="counter" class="counter"></span><button type="button" id="mark" class="secondary" aria-pressed="false">苦手に追加</button></div>
+            <div id="questionLabel" class="subtle" style="margin-top:14px"></div>
+            <h3 id="prompt" class="prompt" tabindex="-1"></h3>
+            <p id="instruction" class="subtle"></p>
+            <p id="hint" class="hint" hidden></p>
+            <form id="writing" class="actions" hidden>
+              <input id="response" aria-label="英作文の答え" placeholder="答えを入力（任意）" lang="en" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false">
+              <button type="submit">例文と比べる</button>
+            </form>
+            <div id="choices" class="choices" hidden></div>
+            <div id="answer" class="answer" hidden>
+              <span class="subtle">例文</span>
+              <strong id="english" lang="en"></strong>
+              <p id="translation"></p>
+              <p id="pronunciation" class="hint"></p>
+              <div class="actions"><button id="speak" type="button" class="secondary">発音を聞く</button></div>
+              <p id="speechStatus" class="subtle" role="status"></p>
+            </div>
+            <p id="feedback" class="feedback" role="status" hidden></p>
+          </div>
+          <div class="actions">
+            <button id="reveal" type="button">答えを見る</button>
+            <button id="hintButton" type="button" class="secondary" hidden>最初の語をヒントに</button>
+            <button id="retry" type="button" class="secondary" hidden>もう一度</button>
+            <button id="correct" type="button" hidden>言えた</button>
+            <button id="skip" type="button" class="quiet">スキップ</button>
+          </div>
+        </div>
+      </section>
+      <section id="collectionPanel" class="panel" aria-label="フレーズ一覧" hidden>
+        <div class="panel-head"><h2 id="collectionTitle">登録フレーズ</h2><button type="button" id="reviewStart" hidden>苦手だけ練習</button></div>
+        <label for="search" class="subtle">フレーズを検索</label>
+        <input type="search" id="search" placeholder="英語・日本語・テーマ">
+        <div id="collection" class="collection"></div>
+        <div id="management">
+          <details id="editDetails">
+            <summary id="editTitle">フレーズを追加</summary>
+            <form id="phraseForm" class="form-grid">
+              <label>英語<input name="en" lang="en" maxlength="500" required></label>
+              <label>日本語<input name="ja" maxlength="500" required></label>
+              <label>テーマ<input name="theme" list="themes" maxlength="40" placeholder="その他"></label>
+              <datalist id="themes"></datalist>
+              <label>発音メモ（任意）<input name="note" maxlength="500"></label>
+              <div class="actions"><button type="submit">保存</button><button type="button" id="cancelEdit" class="secondary" hidden>編集をやめる</button></div>
+            </form>
+          </details>
+          <details>
+            <summary>まとめて追加・バックアップ</summary>
+            <p class="subtle" style="margin-top:9px">会話ログから移すときは、1行に英語・日本語・テーマ・発音メモをタブで区切ったTSVを貼り付けます。後ろの2項目は省略できます。</p>
+            <pre>Could I have a coffee, please?&#9;コーヒーを1杯お願いします。&#9;カフェ・旅行&#9;COF-fee の最初を強めに</pre>
+            <form id="pasteForm" class="form-grid">
+              <label>TSVを貼り付け<textarea id="pasteArea" rows="3" required></textarea></label>
+              <div><button type="submit" class="secondary">フレーズを一括追加</button></div>
+            </form>
+            <p class="subtle" style="margin-top:15px">JSONにはフレーズ、苦手リスト、日別の練習数が入ります。別の端末への移行にも使えます。通常は既存データと統合し、同じ日付の練習数は多い方を残します。</p>
+            <div class="actions">
+              <button type="button" id="download" class="secondary">JSONを書き出す</button>
+              <button type="button" id="upload" class="secondary">JSONを読み込む</button>
+              <button type="button" id="restore" class="secondary">JSONから全データを復元</button>
+              <input type="file" id="uploadFile" accept=".json,application/json" hidden>
+            </div>
+          </details>
+        </div>
+      </section>
+      <aside class="panel" aria-labelledby="statsTitle">
+        <h2 id="statsTitle">今日の練習</h2>
+        <div class="stats">
+          <div class="stat"><span>回答した回数</span><strong id="today"></strong></div>
+          <progress id="dailyProgress" value="0" max="10" aria-label="今日の目標10問への進み具合"></progress>
+          <div class="stat"><span>登録フレーズ</span><strong id="total"></strong></div>
+          <div class="stat"><span>苦手フレーズ</span><strong id="weak"></strong></div>
+        </div>
+        <p id="statsHint" class="subtle">目安は1日10問</p>
+      </aside>
+    </div>
+    <p id="notice" class="subtle" role="status"></p>
+    <noscript><p class="notice">練習帳を使うには、JavaScriptが有効なブラウザで開いてください。</p></noscript>
+  </main>
+</div>
+<script>
+"use strict";
+const samples = [
+  ["Could I have a latte, please?","ラテを1杯お願いします。","カフェ・旅行","LAT-te の最初を強めに。"],
+  ["Is this seat taken?","この席は空いていますか？","カフェ・旅行","TA-ken の最初を強めに。"],
+  ["Could we get the check, please?","お会計をお願いします。","カフェ・旅行","check をはっきり言うと伝わりやすいです。"],
+  ["Can I leave my bags here?","ここに荷物を預けてもいいですか？","カフェ・旅行","leave は「リー」と長めに。"],
+  ["Is breakfast included?","朝食は料金に含まれていますか？","カフェ・旅行","in-CLU-ded の CLU を強めに。"],
+  ["How do we get to the station?","駅へはどうやって行けばいいですか？","カフェ・旅行","STA-tion の最初を強めに。"],
+  ["Could you say that again?","もう一度言ってもらえますか？","日常会話","again の後ろの音節を強めに。"],
+  ["Let me think for a second.","ちょっと考えさせてください。","日常会話","think の th は舌先を歯に軽く当てて息を出します。"],
+  ["I usually do yoga in the morning.","普段は朝にヨガをします。","日常会話","YO-ga の最初を強めに。"],
+  ["We’re planning a family trip.","家族旅行を計画しています。","日常会話","FAM-i-ly の最初を強めに。"],
+  ["What do you like to do on weekends?","週末は何をするのが好きですか？","日常会話","weekends の WEEK を強めに。"],
+  ["I’m looking forward to it.","楽しみにしています。","日常会話","FOR-ward の最初を強めに。"],
+  ["I’ll check and get back to you.","確認してからご連絡します。","仕事・IT","back を強めに。"],
+  ["Could you share your screen?","画面を共有してもらえますか？","仕事・IT","share と screen を意識して言いましょう。"],
+  ["Let’s go over the main points.","要点を確認しましょう。","仕事・IT","main points の2語をはっきり。"],
+  ["Can we move the meeting to Friday?","会議を金曜日に変更できますか？","仕事・IT","FRI-day の最初を強めに。"],
+  ["We received a suspicious email.","不審なメールを受け取りました。","セキュリティ","sus-PI-cious の PI を強めに。"],
+  ["Please don’t open the attachment.","添付ファイルを開かないでください。","セキュリティ","at-TACH-ment の TACH を強めに。"],
+  ["I’ll review the logs and share what I find.","ログを確認し、わかったことを共有します。","セキュリティ","re-VIEW の VIEW を強めに。"],
+  ["Let’s confirm which accounts were affected.","どのアカウントが影響を受けたか確認しましょう。","セキュリティ","af-FEC-ted の FEC を強めに。"]
+];
+const views = {
+  cards:["フラッシュカード","日本語を見て、英語で声に出してみましょう。"],
+  writing:["瞬間英作文","日本語を見たら、すぐに英語で言ってみましょう。"],
+  quiz:["4択クイズ","英文に合う日本語を選びましょう。"],
+  review:["苦手リスト","言いづらかったフレーズをもう一度練習しましょう。"],
+  library:["フレーズ管理","会話で言えなかった表現や、新しく覚えた表現を追加しましょう。"]
+};
+const STORAGE_KEY = "english-practice-v1";
+const el = id => document.getElementById(id);
+const normal = value => value.normalize("NFKC").toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?。！？]+$/g,"").replace(/\s+/g," ").trim();
+const uid = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+function makePhrase(en,ja,theme,note,id=uid()) {
+  return {id,en:en.trim(),ja:ja.trim(),theme:theme.trim() || "その他",note:note.trim()};
+}
+function fresh() {
+  return {phrases:samples.map((entry,index) => makePhrase(...entry,"sample-"+index)),weak:[],days:{}};
+}
+function phraseKey(phrase) {
+  return JSON.stringify([normal(phrase.en),normal(phrase.ja)]);
+}
+function validBackup(data) {
+  if (!data || !Array.isArray(data.phrases) || !Array.isArray(data.weak) || !data.days || typeof data.days !== "object" || Array.isArray(data.days)) return false;
+  const ids = new Set();
+  for (const row of data.phrases) {
+    if (!row || typeof row.id !== "string" || !row.id || row.id.length > 100 || ids.has(row.id)) return false;
+    for (const key of ["en","ja","theme","note"]) {
+      if (typeof row[key] !== "string" || row[key].length > (key === "theme" ? 40 : 500)) return false;
+    }
+    if (!normal(row.en) || !normal(row.ja) || !row.theme.trim()) return false;
+    ids.add(row.id);
+  }
+  return data.weak.every(id => ids.has(id)) &&
+    Object.entries(data.days).every(([day,count]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isSafeInteger(count) && count >= 0);
+}
+function load() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return fresh();
+    const parsed = JSON.parse(saved);
+    if (validBackup(parsed)) return parsed;
+  } catch {}
+  el("storageWarning").hidden = false;
+  return fresh();
+}
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+    el("storageWarning").hidden = true;
+  } catch {
+    el("storageWarning").hidden = false;
+  }
+  renderStats();
+}
+function todayKey() {
+  const date = new Date();
+  return [date.getFullYear(),date.getMonth()+1,date.getDate()].map(n => String(n).padStart(2,"0")).join("-");
+}
+function renderStats() {
+  const count = data.days[todayKey()] || 0;
+  el("today").textContent = count + " 回";
+  el("total").textContent = data.phrases.length + " 件";
+  el("weak").textContent = data.weak.length + " 件";
+  el("dailyProgress").value = Math.min(count,10);
+  el("statsHint").textContent = count >= 10 ? "今日の目安を達成しました！" : "目安は1日10問";
+}
+function announce(message) {
+  el("notice").textContent = message;
+}
+function shuffle(items) {
+  const result = [...items];
+  for (let i=result.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [result[i],result[j]] = [result[j],result[i]];
+  }
+  return result;
+}
+function button(label,className,action) {
+  const control = document.createElement("button");
+  control.type = "button";
+  control.textContent = label;
+  control.className = className;
+  control.addEventListener("click",action);
+  return control;
+}
+function refreshThemes() {
+  const themes = [...new Set(data.phrases.map(row => row.theme))].sort((a,b) => a.localeCompare(b,"ja"));
+  const select = el("theme");
+  select.replaceChildren(new Option("すべて",""));
+  if (weakOnly || data.weak.length) select.append(new Option("苦手のみ","weak"));
+  for (const theme of themes) select.append(new Option(theme,"theme:"+theme));
+  el("themes").replaceChildren(...themes.map(theme => new Option(theme)));
+  if (!Array.from(select.options).some(item => item.value === filter)) filter = "";
+  select.value = filter;
+}
+function selectMode(next,onlyWeak=false) {
+  mode = next;
+  weakOnly = onlyWeak;
+  filter = onlyWeak ? "weak" : "";
+  window.speechSynthesis?.cancel();
+  announce("");
+  el("pageTitle").textContent = views[mode][0];
+  el("subtitle").textContent = views[mode][1];
+  for (const item of document.querySelectorAll("[data-mode]")) {
+    if (item.dataset.mode === mode) item.setAttribute("aria-current","page");
+    else item.removeAttribute("aria-current");
+  }
+  const isList = mode === "library" || mode === "review";
+  el("study").hidden = isList;
+  el("collectionPanel").hidden = !isList;
+  if (isList) {
+    el("search").value = "";
+    renderCollection();
+    return;
+  }
+  refreshThemes();
+  startSession();
+}
+function startSession() {
+  const deck = data.phrases.filter(row => {
+    if (filter === "weak") return data.weak.includes(row.id);
+    return !filter || "theme:"+row.theme === filter;
+  });
+  queue = mode === "cards" && !filter ? deck : shuffle(deck);
+  index = 0;
+  renderQuestion();
+}
+function refreshMark() {
+  const marked = data.weak.includes(queue[index]?.id);
+  el("mark").textContent = marked ? "苦手登録済み" : "苦手に追加";
+  el("mark").setAttribute("aria-pressed",String(marked));
+}
+function toggleWeak(id,marked=!data.weak.includes(id)) {
+  const weakIds = new Set(data.weak);
+  if (marked) weakIds.add(id);
+  else weakIds.delete(id);
+  data.weak = [...weakIds];
+  save();
+  refreshMark();
+}
+function quizAlternatives(row) {
+  const byTranslation = new Map();
+  const correctTranslation = normal(row.ja);
+  const correctEnglish = normal(row.en);
+  for (const item of shuffle(data.phrases)) {
+    const key = normal(item.ja);
+    if (key !== correctTranslation && normal(item.en) !== correctEnglish && !byTranslation.has(key)) byTranslation.set(key,item);
+  }
+  const sameTheme = [...byTranslation.values()].filter(item => item.theme === row.theme);
+  const otherThemes = [...byTranslation.values()].filter(item => item.theme !== row.theme);
+  return [...sameTheme,...otherThemes].slice(0,3);
+}
+function renderQuestion(focus=false) {
+  window.speechSynthesis?.cancel();
+  waiting = true;
+  const row = queue[index];
+  const alternatives = mode === "quiz" && row ? quizAlternatives(row) : [];
+  el("empty").hidden = !!row;
+  el("question").hidden = !row;
+  if (!row) {
+    el("empty").textContent = filter === "weak" ? "苦手フレーズはありません。" : "フレーズ管理から練習する表現を追加してください。";
+    return;
+  }
+  el("counter").textContent = (index+1) + " / " + queue.length + "　" + row.theme;
+  refreshMark();
+  el("prompt").textContent = mode === "quiz" ? row.en : row.ja;
+  el("prompt").lang = mode === "quiz" ? "en" : "ja";
+  el("questionLabel").textContent = mode === "quiz" ? "英語" : "日本語";
+  el("instruction").textContent = {
+    cards:"声に出してから答えをめくりましょう。",
+    writing:"声に出すだけでも、入力して例文と比べても練習できます。",
+    quiz:alternatives.length === 3 ? "日本語訳を1つ選んでください。" : "4択には異なる訳が4つ必要です。フレーズ管理から追加できます。"
+  }[mode];
+  el("english").textContent = row.en;
+  el("translation").textContent = row.ja;
+  el("pronunciation").textContent = row.note ? "発音メモ　" + row.note : "";
+  el("pronunciation").hidden = !row.note;
+  el("speechStatus").textContent = "";
+  el("speak").disabled = !("speechSynthesis" in window && "SpeechSynthesisUtterance" in window);
+  if (el("speak").disabled) el("speechStatus").textContent = "このブラウザは音声読み上げに対応していません。";
+  for (const id of ["answer","feedback","correct","retry","hint"]) el(id).hidden = true;
+  el("reveal").hidden = mode !== "cards";
+  el("hintButton").hidden = mode !== "writing";
+  el("writing").hidden = mode !== "writing";
+  el("response").value = "";
+  el("skip").textContent = "スキップ";
+  el("choices").hidden = mode !== "quiz" || alternatives.length !== 3;
+  el("choices").replaceChildren();
+  if (mode === "quiz" && alternatives.length === 3) {
+    for (const [i,option] of shuffle([row,...alternatives]).entries()) {
+      const choice = button("","choice",event => gradeQuiz(event.currentTarget));
+      const number = document.createElement("span");
+      number.className = "option-number";
+      number.textContent = String(i+1);
+      number.setAttribute("aria-hidden","true");
+      choice.append(number,document.createTextNode(option.ja));
+      choice.dataset.correct = String(option.id === row.id);
+      el("choices").append(choice);
+    }
+  }
+  if (focus) el("prompt").focus({preventScroll:true});
+}
+function showAnswer() {
+  el("answer").hidden = false;
+  el("hintButton").hidden = true;
+  el("writing").hidden = true;
+  el("reveal").hidden = true;
+}
+function feedback(message,style="") {
+  el("feedback").textContent = message;
+  el("feedback").className = "feedback " + style;
+  el("feedback").hidden = false;
+}
+function judge(correct) {
+  if (!waiting) return;
+  waiting = false;
+  const key = todayKey();
+  data.days[key] = Math.min(Number.MAX_SAFE_INTEGER,(data.days[key] || 0)+1);
+  if (!correct) toggleWeak(queue[index].id,true);
+  else save();
+}
+function gradeQuiz(choice) {
+  if (!waiting) return;
+  const correct = choice.dataset.correct === "true";
+  judge(correct);
+  for (const option of el("choices").children) {
+    option.disabled = true;
+    if (option.dataset.correct === "true") option.classList.add("correct");
+    else if (option === choice) option.classList.add("incorrect");
+  }
+  showAnswer();
+  feedback(correct ? "正解です。" : "苦手リストに登録しました。",correct ? "good" : "retry");
+  el("skip").textContent = "次の問題";
+  el("skip").focus({preventScroll:true});
+}
+function selfGrade(correct) {
+  if (!waiting) return;
+  judge(correct);
+  nextQuestion();
+}
+function nextQuestion() {
+  if (!queue.length) return;
+  const previous = queue[index];
+  const upcoming = [...queue.slice(index+1),...queue.slice(0,index+1)];
+  if (filter === "weak") {
+    queue = queue.filter(row => data.weak.includes(row.id));
+    if (!queue.length) {
+      renderQuestion();
+      return;
+    }
+    if (!data.weak.includes(previous.id)) {
+      index = queue.indexOf(upcoming.find(row => data.weak.includes(row.id)));
+      renderQuestion(true);
+      return;
+    }
+    index = queue.indexOf(previous);
+  }
+  index = (index+1) % queue.length;
+  if (index === 0 && mode !== "cards") queue = shuffle(queue);
+  renderQuestion(true);
+}
+function renderCollection() {
+  const review = mode === "review";
+  el("collectionTitle").textContent = review ? "苦手フレーズ" : "登録フレーズ";
+  el("management").hidden = review;
+  el("reviewStart").hidden = !review || !data.weak.length;
+  const search = el("search").value.normalize("NFKC").trim().toLowerCase();
+  const matching = data.phrases.filter(row => (!review || data.weak.includes(row.id)) &&
+    [row.en,row.ja,row.theme,row.note].some(text => text.normalize("NFKC").toLowerCase().includes(search)));
+  const collection = el("collection");
+  collection.replaceChildren();
+  if (!matching.length) {
+    const message = document.createElement("p");
+    message.textContent = search ? "一致するフレーズがありません。" : review ? "苦手フレーズはまだありません。" : "登録フレーズはまだありません。";
+    collection.append(message);
+    return;
+  }
+  for (const row of matching) {
+    const article = document.createElement("article");
+    article.className = "entry";
+    const title = document.createElement("h3");
+    title.lang = "en";
+    title.textContent = row.en;
+    const translation = document.createElement("p");
+    translation.textContent = row.ja;
+    const meta = document.createElement("p");
+    meta.className = "subtle";
+    meta.textContent = row.note ? row.theme + "　·　" + row.note : row.theme;
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    if (review) actions.append(button("苦手から外す","secondary",() => {
+      toggleWeak(row.id,false);
+      renderCollection();
+      announce("苦手リストから外しました。");
+    }));
+    else actions.append(button("編集","secondary",() => editPhrase(row)),button("削除","danger",() => {
+      if (!window.confirm("「"+row.en+"」を削除しますか？")) return;
+      data.phrases = data.phrases.filter(item => item.id !== row.id);
+      toggleWeak(row.id,false);
+      if (editingId === row.id) resetEditor();
+      renderCollection();
+      announce("フレーズを削除しました。");
+    }));
+    article.append(title,translation,meta,actions);
+    collection.append(article);
+  }
+}
+function editPhrase(row) {
+  editingId = row.id;
+  for (const key of ["en","ja","theme","note"]) el("phraseForm").elements[key].value = row[key];
+  el("editTitle").textContent = "フレーズを編集";
+  el("cancelEdit").hidden = false;
+  el("editDetails").open = true;
+  el("phraseForm").elements.en.focus();
+}
+function resetEditor() {
+  editingId = null;
+  el("phraseForm").reset();
+  el("editTitle").textContent = "フレーズを追加";
+  el("cancelEdit").hidden = true;
+}
+function addMany(rows) {
+  const known = new Map(data.phrases.map(row => [phraseKey(row),row]));
+  const ids = new Set(data.phrases.map(row => row.id));
+  const mapping = new Map();
+  let added = 0;
+  for (const row of rows) {
+    const key = phraseKey(row);
+    const existing = known.get(key);
+    if (existing) {
+      mapping.set(row.id,existing.id);
+      continue;
+    }
+    let id = row.id;
+    while (ids.has(id)) id = uid();
+    const phrase = {...row,id};
+    data.phrases.push(phrase);
+    mapping.set(row.id,id);
+    ids.add(id);
+    known.set(key,phrase);
+    added++;
+  }
+  return {added,mapping};
+}
+let data = load();
+let mode = "cards";
+let filter = "";
+let weakOnly = false;
+let queue = [];
+let index = 0;
+let waiting = true;
+let editingId = null;
+let replaceFromBackup = false;
+for (const item of document.querySelectorAll("[data-mode]")) item.addEventListener("click",() => selectMode(item.dataset.mode));
+el("theme").addEventListener("change",event => {
+  filter = event.target.value;
+  weakOnly = filter === "weak";
+  startSession();
+});
+el("reveal").addEventListener("click",() => {
+  showAnswer();
+  el("correct").hidden = false;
+  el("retry").hidden = false;
+  el("correct").focus({preventScroll:true});
+});
+el("hintButton").addEventListener("click",() => {
+  const tokens = queue[index].en.trim().split(/\s+/);
+  el("hint").lang = "en";
+  el("hint").textContent = tokens.length > 1 ? tokens[0] + " …" : tokens[0].slice(0,1) + " …";
+  el("hint").hidden = false;
+});
+el("writing").addEventListener("submit",event => {
+  event.preventDefault();
+  showAnswer();
+  const typed = el("response").value.trim();
+  if (typed && normal(typed) === normal(queue[index].en)) {
+    judge(true);
+    feedback("例文と一致しました。","good");
+    el("skip").textContent = "次の問題";
+    el("skip").focus({preventScroll:true});
+    return;
+  }
+  feedback(typed ? "入力した答え　" + typed + " ／ 同じ意味を伝えられたか、自分でチェックしましょう。" : "声に出した答えと例文を比べましょう。");
+  el("correct").hidden = false;
+  el("retry").hidden = false;
+  el("correct").focus({preventScroll:true});
+});
+el("correct").addEventListener("click",() => selfGrade(true));
+el("retry").addEventListener("click",() => selfGrade(false));
+el("skip").addEventListener("click",nextQuestion);
+el("mark").addEventListener("click",() => {
+  toggleWeak(queue[index].id);
+  refreshThemes();
+});
+el("speak").addEventListener("click",() => {
+  const phrase = queue[index];
+  const speech = new SpeechSynthesisUtterance(phrase.en);
+  const engine = window.speechSynthesis;
+  speech.lang = "en-US";
+  speech.rate = .9;
+  const voices = engine.getVoices();
+  const localVoice = voices.find(voice => voice.localService && voice.lang.toLowerCase() === "en-us") ||
+    voices.find(voice => voice.localService && /^en[-_]/i.test(voice.lang));
+  if (localVoice) speech.voice = localVoice;
+  speech.onerror = event => {
+    if (queue[index] === phrase && !["canceled","interrupted"].includes(event.error)) {
+      el("speechStatus").textContent = "読み上げできませんでした。端末の英語音声設定も確認できます。";
+    }
+  };
+  engine.cancel();
+  el("speechStatus").textContent = "";
+  engine.speak(speech);
+});
+el("reviewStart").addEventListener("click",() => selectMode("cards",true));
+el("search").addEventListener("input",renderCollection);
+el("cancelEdit").addEventListener("click",resetEditor);
+el("phraseForm").addEventListener("submit",event => {
+  event.preventDefault();
+  const values = new FormData(event.target);
+  const row = makePhrase(values.get("en"),values.get("ja"),values.get("theme"),values.get("note"),editingId || uid());
+  if (!normal(row.en) || !normal(row.ja)) {
+    announce("英語と日本語を入力してください。");
+    return;
+  }
+  if (data.phrases.some(item => item.id !== row.id && phraseKey(item) === phraseKey(row))) {
+    announce("同じ英語と日本語の組み合わせが登録済みです。");
+    return;
+  }
+  if (editingId) data.phrases = data.phrases.map(item => item.id === editingId ? row : item);
+  else data.phrases = [row,...data.phrases];
+  save();
+  resetEditor();
+  refreshThemes();
+  el("search").value = "";
+  renderCollection();
+  announce("フレーズを保存しました。");
+});
+el("pasteForm").addEventListener("submit",event => {
+  event.preventDefault();
+  const lines = el("pasteArea").value.split(/\r?\n/).filter(line => line.trim());
+  const rows = [];
+  for (const [i,line] of lines.entries()) {
+    const [en="",ja="",theme="",note="",...extra] = line.split("\t");
+    if (extra.length || !normal(en) || !normal(ja) || [en,ja,note].some(value => value.trim().length > 500) || theme.trim().length > 40) {
+      announce("空行を除いた"+(i+1)+"行目を確認してください。英語と日本語は必須です。テーマは40文字、ほかの項目は500文字までです。");
+      return;
+    }
+    rows.push(makePhrase(en,ja,theme,note));
+  }
+  if (!rows.length) {
+    announce("追加するフレーズを貼り付けてください。");
+    return;
+  }
+  const {added} = addMany(rows);
+  save();
+  refreshThemes();
+  el("search").value = "";
+  renderCollection();
+  el("pasteArea").value = "";
+  announce(added + " 件追加しました。重複は " + (rows.length-added) + " 件です。");
+});
+el("download").addEventListener("click",() => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({version:1,...data},null,2)],{type:"application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "english-practice-" + todayKey() + ".json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+});
+el("upload").addEventListener("click",() => {
+  replaceFromBackup = false;
+  el("uploadFile").click();
+});
+el("restore").addEventListener("click",() => {
+  replaceFromBackup = true;
+  el("uploadFile").click();
+});
+el("uploadFile").addEventListener("change",async event => {
+  const restoring = replaceFromBackup;
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  if (file.size > 20*1024*1024) {
+    announce("読み込めるJSONは20MBまでです。");
+    return;
+  }
+  let backup;
+  try {
+    backup = JSON.parse((await file.text()).replace(/^\uFEFF/,""));
+    if (backup.version !== 1 || !validBackup(backup)) throw new Error();
+  } catch {
+    announce("読み込めませんでした。練習帳から書き出したJSONを選んでください。");
+    return;
+  }
+  let message;
+  if (restoring) {
+    if (!window.confirm("現在のフレーズ・苦手リスト・練習数を、このJSONの内容に置き換えますか？")) return;
+    data = {phrases:backup.phrases,weak:[...new Set(backup.weak)],days:backup.days};
+    resetEditor();
+    message = "バックアップから全データを復元しました。";
+  } else {
+    const {added,mapping} = addMany(backup.phrases);
+    data.weak = [...new Set([...data.weak,...backup.weak.map(id => mapping.get(id))])];
+    for (const [day,count] of Object.entries(backup.days)) data.days[day] = Math.max(data.days[day] || 0,count);
+    message = "JSONを統合しました。新しく追加したフレーズは " + added + " 件です。";
+  }
+  save();
+  refreshThemes();
+  if (mode === "library" || mode === "review") {
+    el("search").value = "";
+    renderCollection();
+  } else startSession();
+  announce(message);
+});
+window.addEventListener("focus",renderStats);
+refreshThemes();
+selectMode("cards");
+renderStats();
+</script>
+</body>
+</html>
